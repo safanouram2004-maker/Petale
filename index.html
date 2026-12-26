@@ -346,7 +346,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 'use strict';
 (()=>{
 /* ---------- Base ---------- */
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const now=()=>Date.now();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -605,7 +605,7 @@ function pickColor(cur,{title='Couleur',reset='Couleur par défaut',text='Aperç
   show();
   return[h('h2',title),sv,hue,h('div.sw',sws),h('label.f',{style:{margin:0}},h('span','Code couleur'),hex),smp,h('div.btns',btn('',reset,()=>d.close(null)),btn('primary','Choisir',()=>{const x=exact||val();if(!PALETTE.includes(x)){S.prefs.recent=[x,...(S.prefs.recent||[]).filter(y=>y!==x)].slice(0,7);savePrefs()}d.close(x)})),btn('quiet','Annuler',()=>d.close())]})}
 
-/* Zone de dessin : traits vectoriels lissés, gomme, lasso, double appui pour tout effacer */
+/* Zone de dessin : traits vectoriels lissés, gomme, lasso, double appui pour effacer le dernier trait */
 function strokeOn(g,s){const p=s.p,n=p.length;g.strokeStyle=g.fillStyle=s.c;g.lineCap=g.lineJoin='round';
   if(n===1){g.beginPath();g.arc(p[0][0],p[0][1],s.s*p[0][2]/2,0,7);g.fill();return}
   const mid=i=>[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2,(p[i][2]+p[i+1][2])/2];
@@ -650,7 +650,7 @@ function drawPad(baseUrl){
     else if(k.m==='lasso'){if(!cancel&&k.far>12){sel=strokes.filter(s=>{const f=denser(s).p;return f.filter(p=>inPoly(p,k.p)).length>=f.length*.5});if(!sel.length)toast(strokes.length?'Aucun trait entouré.':base?'Le lasso agit sur les nouveaux traits, pas sur un dessin déjà enregistré.':'Rien à sélectionner.')}}
     else{if(k.m==='pen'&&!cancel){snap();const s={c:k.c,s:k.s,p:small?[k.p[0]]:k.tip?[...k.p,k.tip]:k.p};strokes=[...strokes,s];if(stale)compose();strokeOn(ig,s)}
       if(small&&!cancel){const near=tap&&e.timeStamp-tap.t<380&&Math.hypot(k.x0-tap.x,k.y0-tap.y)<(k.touch?26:12);
-        if(near){const b=tap.before;tap=null;({strokes,cuts,base}=b);hist.length=Math.min(hist.length,b.n);stale=true;if(strokes.length||base){wipe();toast('Saisie effacée.','Annuler',undo)}}
+        if(near){const b=tap.before;tap=null;({strokes,cuts,base}=b);hist.length=Math.min(hist.length,b.n);stale=true;if(strokes.length){snap();strokes=strokes.slice(0,-1);toast('Dernier trait effacé.','Annuler',undo)}}
         else tap={t:e.timeStamp,x:k.x0,y:k.y0,before:k.before}}else tap=null}
     ask();upd()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   const wipe=()=>{snap();strokes=[];cuts=[];base=null;sel=[];stale=true;ask();upd()};
