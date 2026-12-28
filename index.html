@@ -318,6 +318,19 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .tg .ck[aria-pressed=true] svg{background:var(--ink);border-color:var(--ink);stroke:var(--surface);stroke-width:3.500}
 .end.setup .ambs{justify-content:center;margin:0}
 .q.prop{min-height:90px}.btn.good{outline:4px solid var(--ink)}
+.sc ul.bl{list-style:none;padding:0}
+.bl li{padding-left:calc(1.15em + var(--n)*1.1em);position:relative}
+.bl li::before{content:attr(data-m);position:absolute;left:calc(var(--n)*1.1em);min-width:1em}
+.bl li:is([data-m^="1"],[data-m^="2"],[data-m^="3"],[data-m^="4"],[data-m^="5"],[data-m^="6"],[data-m^="7"],[data-m^="8"],[data-m^="9"]){padding-left:calc(1.6em + var(--n)*1.1em)}
+.tile .bl li{padding-left:1em}.tile .bl li::before{left:0}
+.rt{white-space:pre-wrap;overflow-wrap:anywhere;min-height:52px;cursor:text;line-height:1.4}
+.rt.vide::before{content:attr(placeholder);color:var(--ink-2);opacity:.85;float:left;height:0;pointer-events:none}
+.fbar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;gap:0;background:var(--surface);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.fbar .ib{width:auto;flex:1 1 40px;max-width:60px;height:46px;border-radius:23px;font-size:21px;font-family:var(--font)}
+.fbar .acol{font-weight:700;border-bottom:5px solid #E0483E;line-height:1}.fbar .glyph{font-size:18px;font-weight:700;letter-spacing:1px}
+body.typing .nav{display:none}
+.sbox{display:grid;gap:8px;justify-items:center}.sbox .opts{justify-content:center;margin:0}.sbox .chip{background:var(--surface-2)}.sbox .chip[aria-pressed=true]{background:var(--yellow)}.lab{font-weight:700}
+.picks{max-height:46dvh;overflow:auto;display:grid;gap:2px}.picks .check{padding:6px 2px;border-bottom:1px solid var(--line)}.picks b,.picks small{display:block;overflow-wrap:anywhere}.picks small{font-size:15px;color:var(--ink-2)}
 .sheet{background:#fff;color:#000;padding:20px;border-radius:12px;overflow-x:auto;font-size:15px;line-height:1.3;color-scheme:light}
 .sheet h2{font-size:1.5em}.sheet .n{color:#555;margin-bottom:10px}
 .sheet.sz-s{font-size:12px}.sheet.sz-l{font-size:19px}
@@ -346,7 +359,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 'use strict';
 (()=>{
 /* ---------- Base ---------- */
-const VERSION='1.4.1';
+const VERSION='1.5.0';
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const now=()=>Date.now();
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -374,6 +387,7 @@ function h(sel,props,...kids){
   return el;
 }
 const ICON={
+ indent:'M11 6h9M11 12h9M11 18h9M4 8.500L7.500 12 4 15.500',outdent:'M11 6h9M11 12h9M11 18h9M7.500 8.500L4 12l3.500 3.500',
  lasso:'M12 4c5 0 8 2.400 8 5.500S17 15 12 15s-8-2.400-8-5.500S7 4 12 4zM7.500 14c-2.500.8-2.500 3.800 0 4s2 3-.5 3',print:'M7 9V4h10v5M7 17H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 14h10v6H7z',
  music:'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
  back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',folder:'M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
@@ -442,7 +456,8 @@ const subsOf=id=>liveFolders().filter(f=>(parentOf(f)||{id:null}).id===id);
 const folderTree=(id=null,depth=0,skip)=>depth>30?[]:subsOf(id).filter(f=>f.id!==skip).flatMap(f=>[[f,depth],...folderTree(f.id,depth+1,skip)]);
 const decksIn=id=>liveDecks().filter(d=>(folderOf(d)||{id:null}).id===id);
 const emptySide=()=>({t:'',m:[]});
-const newCard=(t='',d='')=>({id:uid('c'),f:{t,m:[]},b:{t:d,m:[]},color:null});
+const mkSide=(t,fm)=>fm?{t,m:[],fm}:{t,m:[]};
+const newCard=(t='',d='',tf,df)=>({id:uid('c'),f:mkSide(t,tf),b:mkSide(d,df),color:null});
 const newDeck=(name,folder,cards=[])=>({id:uid('d'),name,folder:folder||null,color:null,lf:'fr-FR',lb:'fr-FR',cards,updatedAt:now()});
 function saveDeck(d,stamp=true){if(stamp)d.updatedAt=now();S.decks.set(d.id,d);const p=Store.put('decks',d).catch(()=>{});if(stamp)Sync.later();return p}
 function saveFolder(f,stamp=true){if(stamp)f.updatedAt=now();S.folders.set(f.id,f);const p=Store.put('folders',f).catch(()=>{});if(stamp)Sync.later();return p}
@@ -483,17 +498,15 @@ const Sound={a:null,btn:null,
 const secs=d=>d>=59.5?'1:00':'0:'+String(Math.max(1,Math.round(d||1))).padStart(2,'0');
 function audioBtn(m){const lab=h('span',secs(m.d)),b=h('button.play',{type:'button','aria-label':'Écouter l’enregistrement',onclick:async e=>{e.stopPropagation();if(Sound.btn===ctl)return Sound.stop();const u=await mediaUrl(m.id);if(!u)return toast('Cet enregistrement n’est pas encore sur cet appareil. Lance une synchronisation.');Sound.play(u,ctl)}},ic('play'),lab);
   const ctl={set(on){b.classList.toggle('on',on);b.firstChild.replaceWith(ic(on?'stop':'play'))}};b.ctl=ctl;return b}
-function speak(text,lang){if(!('speechSynthesis' in window))return;Sound.stop();const u=new SpeechSynthesisUtterance(text.replace(/^• /gm,''));u.lang=lang||'fr-FR';
+function speak(text,lang){if(!('speechSynthesis' in window))return;Sound.stop();const u=new SpeechSynthesisUtterance(text.replace(/^ *[•◦▪→✓] /gm,''));u.lang=lang||'fr-FR';
   const v=speechSynthesis.getVoices();if(v.length&&!v.some(x=>x.lang.replace('_','-').slice(0,2)===u.lang.slice(0,2)))toast('Aucune voix pour cette langue n’est installée sur l’appareil.');Ambi.duck(true);u.onend=u.onerror=()=>{if(!Sound.a&&!speechSynthesis.speaking)Ambi.duck(false)};speechSynthesis.speak(u)}
 function pic(m,zoom){const alt=m.k==='draw'?'Dessin':'Image',tap=zoom==='tap',box=tap?h('button.pic.tap',{type:'button','aria-label':'Agrandir : '+alt,onclick:()=>mediaUrl(m.id).then(u=>u&&viewImage(u,alt))}):h('span.pic');mediaUrl(m.id).then(u=>{if(!u){box.replaceWith(h('span.lost',alt+' pas encore sur cet appareil'));return}
     box.append(h('img',{src:u,alt,draggable:'false'}));if(zoom&&!tap)box.append(h('button.zoom',{type:'button','aria-label':'Agrandir',onclick:e=>{e.stopPropagation();viewImage(u,alt)}},ic('zoom')))});return box}
 const viewImage=(u,alt)=>dlg(d=>[h('img',{src:u,alt}),btn('wide','Fermer',()=>d.close())],'view');
 
 /* Texte avec puces */
-const BUL=/^\s*[•\-*–]\s+/;
-function richText(t){const out=[];let ul=null,p=[];const flush=()=>{if(p.length){const s=p.join('\n');if(s.trim())out.push(h('p',s.replace(/^\n+|\n+$/g,'')));p=[]}};
-  for(const line of t.split('\n')){if(BUL.test(line)){flush();if(!ul){ul=h('ul');out.push(ul)}ul.append(h('li',line.replace(BUL,'')))}else{if(line.trim()||!ul){ul=null;p.push(line)}}}flush();return out}
-function sideView(s,{zoom=true,play=true}={}){const el=h('div.sc');const t=s.t.trim();if(t)el.append(...richText(t));if(t.length>150||BUL.test(t)||/\n\s*[•\-*–]\s/.test(t))el.classList.add('left');
+const BUL=/^\s*(?:[•◦▪→✓\-*–]|\d{1,3}[.)])\s+/;
+function sideView(s,{zoom=true,play=true}={}){const el=h('div.sc');const t=s.t.trim();if(t)el.append(...richText(s));if(t.length>150||t.split('\n').some(l=>BUL.test(l)))el.classList.add('left');
   if(s.m&&s.m.length)el.append(h('div.med',s.m.map(m=>m.k==='audio'?(play?audioBtn(m):h('span.play',ic('speak'),secs(m.d))):pic(m,zoom))));return el}
 const zClass=s=>{const n=s.t.length+(s.m&&s.m.length?60:0);return n<=26?'z1':n<=80?'z2':n<=220?'z3':'z4'};
 
@@ -570,11 +583,101 @@ document.addEventListener('keydown',()=>{if(Ambi.ctx||Ambi.want())Ambi.wake()},t
 function soundPanel(){
   const out=h('div'),range=(k,label,after)=>{const r=h('input.vol',{type:'range',min:'0',max:'100',value:String(Math.round((S.prefs[k]??.5)*100)),oninput:()=>{S.prefs[k]=r.value/100;k==='ambVol'?Ambi.sample():Ambi.wake();Ambi.level(.05)},onchange:()=>{savePrefs();after&&after()}});return h('label.f',h('span',label),r)};
   const draw=()=>out.replaceChildren(h('label.check',h('input',{type:'checkbox',checked:S.prefs.sfx!==false,onchange:e=>{S.prefs.sfx=e.target.checked;savePrefs();draw();Ambi.play('ok')}}),'Effets sonores des boutons et des réponses'),
-    S.prefs.sfx!==false?range('sfxVol','Volume des effets',()=>Ambi.play('ok')):null,h('p',{style:{'font-weight':'700',margin:'6px 0 8px 4px'}},'Musique ou ambiance de fond'),h('p.hint',{style:{margin:'0 0 8px 4px'}},'Elle joue seulement pendant Lecture, Révision, Apprendre et Associer. Ici, tu entends un extrait.'),
+    S.prefs.sfx!==false?range('sfxVol','Volume des effets',()=>Ambi.play('ok')):null,h('p',{style:{'font-weight':'700',margin:'6px 0 8px 4px'}},'Musique ou ambiance de fond'),h('p.hint',{style:{margin:'0 0 8px 4px'}},'Elle joue seulement pendant Lecture, Révision, Apprendre et Associer, et dans l’éditeur si tu coches la case. Ici, tu entends un extrait.'),
     h('div.ambs',{role:'group','aria-label':'Ambiance de fond'},AMBS.map(([v,l])=>h('button.chip',{type:'button','aria-pressed':(S.prefs.amb||'')===v,onclick:()=>{S.prefs.amb=v;savePrefs();v?Ambi.sample():Ambi.unsample();Ambi.sync();draw()}},ic(v?'music':'close'),l))),
-    ...(S.prefs.amb?[range('ambVol','Volume du fond')]:[]));
+    ...(S.prefs.amb?[range('ambVol','Volume du fond'),h('label.check',h('input',{type:'checkbox',checked:!!S.prefs.ambEd,onchange:e=>{S.prefs.ambEd=e.target.checked;savePrefs();if(/\/modifier$/.test(route)){Ambi.study=S.prefs.ambEd;Ambi.wake();Ambi.sync()}}}),'Jouer aussi dans l’éditeur')]:[]));
   const nn=()=>{const o=out.replaceChildren.bind(out);out.replaceChildren=(...a)=>o(...a.filter(Boolean))};nn();draw();return out}
 const soundDialog=()=>dlg(d=>[h('h2','Sons'),soundPanel(),btn('primary','Terminé',()=>d.close())]).then(()=>Ambi.unsample());
+
+/* ---------- Texte mis en forme ----------
+   Le texte reste simple dans s.t (recherche, correction, anciennes versions) ;
+   s.fm = {k: empreinte du texte, r: [[début, fin, 1 gras|2 italique|4 souligné, couleur]]} */
+const PRE=/^( *)(?:([•◦▪→✓\-*–]|\d{1,3}[.)])(?: +|$))/;
+const LV=['•','◦','▪'];
+const AUTO=/^[•◦▪\-*–]$/;
+function fmKeys(s){const k=new Array(s.t.length).fill('');if(s.fm&&s.fm.r&&s.fm.k===hash(s.t))for(const[a,b,f,c]of s.fm.r)k.fill((f||0)+'|'+(okHex(c)||''),a,b);return k}
+function fmPack(t,k){const r=[];for(let i=0;i<k.length;){let j=i+1;while(j<k.length&&k[j]===k[i])j++;const[f,c]=(k[i]||'0|').split('|');if(+f||c)r.push([i,j,+f,c||null]);i=j}return r.length?{k:hash(t),r}:undefined}
+function inline(t,k,a,b){const out=[];while(a<b){let j=a+1;while(j<b&&k[j]===k[a])j++;let n=document.createTextNode(t.slice(a,j));const[f,c]=(k[a]||'0|').split('|');if(f&4)n=h('u',n);if(f&2)n=h('i',n);if(f&1)n=h('b',n);if(c)n=h('span',{style:{color:c}},n);out.push(n);a=j}return out}
+function richText(s){const t=s.t,k=fmKeys(s),out=[];let ul=null,p=null,pos=0;
+  for(const line of t.split('\n')){const m=PRE.exec(line),a=pos,b=pos+line.length;pos=b+1;
+    if(m&&line.length>m[0].length){p=null;if(!ul){ul=h('ul.bl');out.push(ul)}const lv=Math.min(5,m[1].length>>1),g=AUTO.test(m[2])?LV[lv%3]:m[2];ul.append(h('li',{'data-m':g,style:{'--n':String(lv)}},inline(t,k,a+m[0].length,b)))}
+    else if(line.trim()||p){ul=null;if(p)p.append('\n');else{p=h('p');out.push(p)}p.append(...inline(t,k,a,b))}
+    else ul=null}
+  for(const x of out)if(x.tagName==='P')while(x.lastChild&&x.lastChild.nodeType===3&&!x.lastChild.data.trim())x.lastChild.remove();
+  return out}
+/* Import : **gras** et niveaux de liste selon le retrait */
+function tidySide(raw){let s=raw.replace(/\t/g,'  ').replace(/^\s*\n/,'').replace(/\s+$/,''),st=[];
+  s=s.split('\n').map((l,i)=>{const m=/^( *)([•◦▪→✓\-*–]|\d{1,3}[.)]) +/.exec(l);if(!m){if(l.trim())st=[];return i?l:l.trimStart()}
+    const w=m[1].length;while(st.length&&st[st.length-1]>w)st.pop();if(!st.length||st[st.length-1]<w)st.push(w);const lv=Math.min(5,st.length-1);return'  '.repeat(lv)+(AUTO.test(m[2])?LV[lv%3]:m[2])+' '+l.slice(m[0].length)}).join('\n');
+  let t='',k=[],last=0;const add=(x,f)=>{t+=x;for(let i=0;i<x.length;i++)k.push(f)};
+  for(const m of s.matchAll(/\*\*([^*\n]+)\*\*/g)){add(s.slice(last,m.index),'');add(m[1],'1|');last=m.index+m[0].length}add(s.slice(last),'');
+  if(t.startsWith('**')){t=t.slice(2);k=k.slice(2)}if(t.endsWith('**')){t=t.slice(0,-2);k=k.slice(0,-2)}
+  return{t,fm:fmPack(t,k)}}
+
+/* ---------- Zone de saisie avec mise en forme ---------- */
+const lineEdits=(st,a,b,f)=>{const E=[];let p=0;for(const l of st.t.split('\n')){const e=p+l.length;if(e>=a&&p<=b){const m=PRE.exec(l),r=f(l,m);if(r)E.push([p,m?m[0].length:/^ */.exec(l)[0].length,r.p])}p=e+1}return E};
+function applyEdits(st,E){let{t,k,a,b}=st;const mv=(x,s,d,n)=>x>=s+d?x+n-d:x>s?s+n:x;for(const[s,d,ins]of E.slice().sort((x,y)=>y[0]-x[0])){t=t.slice(0,s)+ins+t.slice(s+d);k=[...k.slice(0,s),...new Array(ins.length).fill(''),...k.slice(s+d)];a=mv(a,s,d,ins.length);b=mv(b,s,d,ins.length)}return{t,k,a,b}}
+function renumber(st){const c=[],E=[];let p=0;for(const l of st.t.split('\n')){const m=PRE.exec(l);if(!m)c.length=0;else{const lv=m[1].length>>1;c.length=Math.min(c.length,lv+1);if(/\d/.test(m[2])){const n=c[lv]?c[lv]+1:parseInt(m[2]);c[lv]=n;const w=n+m[2].slice(-1);if(w!==m[2])E.push([p+m[1].length,m[2].length,w])}else c[lv]=0}p+=l.length+1}return E.length?applyEdits(st,E):st}
+const pre=(lv,g)=>'  '.repeat(lv)+(g==='auto'?LV[lv%3]:g)+' ';
+let activeEd=null;
+function richEd(s,{id,label,placeholder,lang,onchange,onimage}){
+  const el=h('div.in.rt',{id,contenteditable:'true',role:'textbox','aria-multiline':'true','aria-label':label,placeholder,lang});let comp=false,mem=[s.t.length,s.t.length];
+  const show=(t,k)=>{el.replaceChildren(...inline(t,k,0,t.length));if(!t||t.endsWith('\n'))el.append(h('br'));el.classList.toggle('vide',!t)};
+  const hex=c=>{const m=/rgba?\((\d+), *(\d+), *(\d+)/.exec(c);return m?'#'+[1,2,3].map(i=>(+m[i]).toString(16).padStart(2,'0')).join('').toUpperCase():okHex(c)};
+  function read(){let t='',k=[],odd=false;const add=(x,f)=>{t+=x;for(let i=0;i<x.length;i++)k.push(f)};
+    const last=n=>{while(n!==el){if(n.nextSibling)return false;n=n.parentNode}return true};
+    const walk=(n,f,c)=>{if(n.nodeType===3){add(n.data.replace(/\u00a0/g,' ').replace(/[\u200b\ufeff\r]/g,''),f||c?f+'|'+(c||''):'');return}if(n.nodeType!==1)return;const T=n.tagName;
+      if(T==='BR'){if(!last(n)){add('\n','');odd=true}return}
+      if(/^(DIV|P|LI|UL|H\d)$/.test(T)){odd=true;if(t&&!t.endsWith('\n'))add('\n','')}
+      const y=n.style,w=y.fontWeight;if(T==='B'||T==='STRONG'||w==='bold'||+w>=600)f|=1;else if(w==='normal'||w==='400')f&=~1;if(T==='I'||T==='EM'||y.fontStyle==='italic')f|=2;if(T==='U'||/underline/.test(y.textDecoration))f|=4;
+      if(T==='FONT'&&n.color)c=okHex(n.color)||c;if(y.color)c=hex(y.color)||c;n.childNodes.forEach(x=>walk(x,f,c))};
+    el.childNodes.forEach(x=>walk(x,0,''));return{t,k,odd}}
+  const off=(n,o)=>{const r=document.createRange();r.selectNodeContents(el);r.setEnd(n,o);return r.toString().length};
+  function sel(){const g=getSelection();if(!g.rangeCount||!el.contains(g.anchorNode))return null;const r=g.getRangeAt(0);return[off(r.startContainer,r.startOffset),off(r.endContainer,r.endOffset)]}
+  function setSel(a,b=a){const at=x=>{const w=document.createTreeWalker(el,4);let n,l=null;while((n=w.nextNode())){if(x<=n.length)return[n,x];x-=n.length;l=n}return l?[l,l.length]:[el,0]};const r=document.createRange();r.setStart(...at(a));r.setEnd(...at(b));const g=getSelection();g.removeAllRanges();g.addRange(r)}
+  const store=(t,k)=>{s.t=t;const f=fmPack(t,k);if(f)s.fm=f;else delete s.fm;el.classList.toggle('vide',!t);onchange()};
+  const state=()=>{const m=read(),x=sel()||mem.map(v=>Math.min(v,m.t.length));return{...m,a:x[0],b:x[1]}};
+  const commit=st=>{show(st.t,st.k);el.focus({preventScroll:true});setSel(st.a,st.b);mem=[st.a,st.b];store(st.t,st.k);
+    const g=getSelection();if(g.rangeCount){const r=g.getRangeAt(0).getBoundingClientRect();if(r.height&&r.bottom>innerHeight-110)scrollBy(0,r.bottom-innerHeight+150)}};
+  const insert=x=>{const st=state(),n=applyEdits(st,[[st.a,st.b-st.a,x]]);n.a=n.b=st.a+x.length;for(let i=0;i<x.length;i++)n.k[st.a+i]=x[i]==='\n'?'':(st.k[st.a-1]||'');commit(n)};
+  function enter(){const st=state(),ls=st.a?st.t.lastIndexOf('\n',st.a-1)+1:0;let le=st.t.indexOf('\n',st.a);if(le<0)le=st.t.length;const line=st.t.slice(ls,le),m=PRE.exec(line);
+    if(!m||st.a<ls+m[0].length)return insert('\n');
+    if(line.length<=m[0].length&&st.a===st.b)return list(0,-1);
+    const g=/\d/.test(m[2])?parseInt(m[2])+1+m[2].slice(-1):m[2],x='\n'+m[1]+g+' ',n=applyEdits(st,[[st.a,st.b-st.a,x]]);n.a=n.b=st.a+x.length;commit(renumber(n))}
+  /* style : 'auto', un signe ou '1.' ; 0 pour changer seulement le niveau */
+  function list(style,step=0){const st=state(),seen=[];lineEdits(st,st.a,st.b,(l,m)=>{seen.push(m&&m[2]);return null});
+    const same=style&&seen.every(g=>g&&(style==='auto'?AUTO.test(g):/\d/.test(style)?/\d/.test(g):g===style));
+    const E=lineEdits(st,st.a,st.b,(l,m)=>{const lv=m?m[1].length>>1:0,g=m&&m[2];if(style)return same?{p:''}:{p:pre(lv,style)};
+      if(!g)return step>0?{p:pre(0,'auto')}:null;const n=lv+step;if(n<0)return{p:''};return{p:pre(Math.min(5,n),AUTO.test(g)?'auto':/\d/.test(g)?'1.':g)}});commit(renumber(applyEdits(st,E)))}
+  const cmd=c=>{el.focus({preventScroll:true});if(!sel())setSel(...mem);try{document.execCommand('styleWithCSS',false,false)}catch{}document.execCommand(c);bar.upd()};
+  async function color(){const st=state();if(st.a===st.b){const L=/[\p{L}\p{N}'’-]/u;while(st.a>0&&L.test(st.t[st.a-1]))st.a--;while(st.b<st.t.length&&L.test(st.t[st.b]))st.b++}
+    if(st.a===st.b)return toast('Sélectionne d’abord le mot à colorer.');
+    const cur=(st.k[st.a]||'').split('|')[1]||null,x=await pickColor(cur,{title:'Couleur du texte',reset:'Couleur normale',text:st.t.slice(st.a,st.b).slice(0,60),ink:true});if(x===undefined){el.focus({preventScroll:true});setSel(st.a,st.b);return}
+    for(let i=st.a;i<st.b;i++){const f=(st.k[i]||'0|').split('|')[0];st.k[i]=+f||x?f+'|'+(x||''):''}commit(st)}
+  /* Après chaque frappe ; si le navigateur a créé des blocs, on revient à un texte simple */
+  function sync(){const m=read();if(m.odd&&!comp){const st={...m,a:m.t.length,b:m.t.length},g=getSelection();
+      if(g.rangeCount&&el.contains(g.anchorNode)){const r=g.getRangeAt(0).cloneRange(),mk=h('span','\u0001');r.collapse(false);r.insertNode(mk);const q=read().t.indexOf('\u0001');mk.remove();if(q>=0)st.a=st.b=q}commit(st);return}
+    store(m.t,m.k);const x=sel();if(x)mem=x}
+  el.addEventListener('compositionstart',()=>comp=true);el.addEventListener('compositionend',()=>{comp=false;sync()});el.addEventListener('input',sync);
+  el.addEventListener('beforeinput',e=>{const y=e.inputType;if(y==='insertParagraph'||y==='insertLineBreak'){e.preventDefault();y==='insertLineBreak'?insert('\n'):enter()}
+    else if(y==='deleteContentBackward'&&e.cancelable&&!comp){const st=state();if(st.a!==st.b)return;const ls=st.a?st.t.lastIndexOf('\n',st.a-1)+1:0,m=PRE.exec(st.t.slice(ls).split('\n')[0]);if(m&&st.a===ls+m[0].length){e.preventDefault();list(0,-1)}}
+    else if(/^(insertFromDrop|formatIndent|formatOutdent)$/.test(y))e.preventDefault()});
+  el.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.ctrlKey&&!e.altKey){const st=state(),ls=st.a?st.t.lastIndexOf('\n',st.a-1)+1:0;if(PRE.test(st.t.slice(ls).split('\n')[0])){e.preventDefault();list(0,e.shiftKey?-1:1)}}});
+  el.addEventListener('paste',e=>{e.preventDefault();const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f)return onimage(f);const x=(e.clipboardData?.getData('text/plain')||'').replace(/\r\n?/g,'\n');if(x)insert(x)});
+  const api={el,cmd,color,list,remember(){const x=sel();if(x)mem=x}};
+  el.addEventListener('focus',()=>{activeEd=api;bar.show()});el.addEventListener('blur',()=>setTimeout(()=>{if(!document.activeElement?.classList?.contains('rt')&&!document.querySelector('dialog[open]'))bar.hide()},180));
+  show(s.t,fmKeys(s));return api}
+document.addEventListener('selectionchange',()=>{if(activeEd&&document.activeElement===activeEd.el){activeEd.remember();bar.upd()}});
+/* Barre de mise en forme, au-dessus du clavier */
+const bar={el:null,
+  make(){const T=(k,l,fn,x)=>h('button.ib',{type:'button','aria-label':l,title:l,'data-k':k,onclick:()=>activeEd&&fn(activeEd)},x);
+    this.el=h('div.fbar',{role:'toolbar','aria-label':'Mise en forme'},T('bold','Gras',e=>e.cmd('bold'),h('b','G')),T('italic','Italique',e=>e.cmd('italic'),h('i','I')),T('underline','Souligné',e=>e.cmd('underline'),h('u','S')),T('','Couleur du texte',e=>e.color(),h('span.acol','A')),
+      T('','Liste à puces',e=>e.list('auto'),ic('list')),T('','Autres puces',e=>menu('Type de puce',[['auto','Puces selon le niveau : •  ◦  ▪'],['→','Flèches : →'],['✓','Coches : ✓'],['1.','Numéros : 1.  2.  3.']].map(([v,l])=>['list',l,()=>e.list(v)])),h('span.glyph','→✓')),
+      T('','Réduire le retrait',e=>e.list(0,-1),ic('outdent')),T('','Augmenter le retrait : liste dans la liste',e=>e.list(0,1),ic('indent')));
+    this.el.addEventListener('mousedown',e=>e.preventDefault());const v=window.visualViewport;if(v){const f=()=>{if(this.el.isConnected)this.el.style.bottom=Math.max(0,innerHeight-v.height-v.offsetTop)+'px'};v.addEventListener('resize',f);v.addEventListener('scroll',f)}},
+  show(){if(!this.el)this.make();if(!this.el.isConnected)document.body.append(this.el);document.body.classList.add('typing');this.upd()},
+  hide(){this.el&&this.el.remove();document.body.classList.remove('typing')},
+  upd(){if(this.el)for(const b of this.el.querySelectorAll('[data-k]'))if(b.dataset.k){let on=false;try{on=document.queryCommandState(b.dataset.k)}catch{}b.setAttribute('aria-pressed',on)}}};
 
 /* ---------- Fenêtres ---------- */
 function dlg(build,cls){return new Promise(res=>{const d=h('dialog'+(cls?'.'+cls:''));let out;const api={el:d,close(v){out=v;d.close()}};
@@ -591,13 +694,13 @@ function toast(msg,action,fn){if(toastEl)toastEl.remove();clearTimeout(toastT);t
   const open=[...document.querySelectorAll('dialog[open]')].pop();(open||document.body).append(toastEl);const el=toastEl;toastT=setTimeout(()=>el.remove(),action?8000:4500)}
 
 /* Spectre de couleurs : rend un code, null (couleur par défaut) ou undefined (annulé) */
-function pickColor(cur,{title='Couleur',reset='Couleur par défaut',text='Aperçu du texte'}={}){return dlg(d=>{
+function pickColor(cur,{title='Couleur',reset='Couleur par défaut',text='Aperçu du texte',ink}={}){return dlg(d=>{
   let[H,Sa,V]=hex2hsv(cur||'#FA9DA6');const knob=h('i'),sv=h('div.sv',{tabindex:'0',role:'slider','aria-label':'Intensité et luminosité (flèches du clavier)'},knob),hue=h('input.hue',{type:'range',min:'0',max:'359',step:'1','aria-label':'Teinte'}),
     hex=h('input.in',{maxlength:'7',spellcheck:false,autocapitalize:'characters',autocomplete:'off','aria-label':'Code couleur'}),smp=h('div.sample',text),val=()=>hsv2hex(H,Sa,V);
   let exact=cur?okHex(cur):null;
   const sws=[...new Set([...PALETTE,...(S.prefs.recent||[])])].slice(0,12).map(c=>h('button',{type:'button',style:{'--c':c},'aria-label':'Couleur '+c,'data-c':c,onclick:()=>{exact=c;[H,Sa,V]=hex2hsv(c);show()}}));
   function show(fromHex){const x=exact||val();sv.style.setProperty('--hue',`hsl(${H} 100% 50%)`);knob.style.left=Sa*100+'%';knob.style.top=(1-V)*100+'%';knob.style.background=x;hue.value=Math.round(H)%360;if(!fromHex)hex.value=x;
-    smp.style.setProperty('--c',x);smp.style.setProperty('--ct',textOn(x));sv.setAttribute('aria-valuetext',x);sv.setAttribute('aria-valuenow',Math.round(Sa*100));sws.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===x))}
+    smp.style.setProperty('--c',ink?'var(--surface)':x);smp.style.setProperty('--ct',ink?x:textOn(x));sv.setAttribute('aria-valuetext',x);sv.setAttribute('aria-valuenow',Math.round(Sa*100));sws.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===x))}
   const at=e=>{const r=sv.getBoundingClientRect();Sa=clamp((e.clientX-r.left)/r.width,0,1);V=1-clamp((e.clientY-r.top)/r.height,0,1);exact=null;show()};
   sv.addEventListener('pointerdown',e=>{sv.setPointerCapture(e.pointerId);at(e);sv.onpointermove=at});sv.addEventListener('pointerup',()=>sv.onpointermove=null);sv.addEventListener('pointercancel',()=>sv.onpointermove=null);
   sv.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k)return;e.preventDefault();Sa=clamp(Sa+k[0]*.03,0,1);V=clamp(V+k[1]*.03,0,1);exact=null;show()});
@@ -703,14 +806,14 @@ function go(p,replace){const st=()=>({p,i:replace?idx:idx+1}),m=replace?'replace
   route=p;render(true)}
 function back(fallback='/'){if(memStack){route=memStack.pop()||fallback;render(true)}else if(idx>0)history.back();else go(fallback,true)}
 addEventListener('popstate',e=>{idx=(e.state&&e.state.i)||0;route=(e.state&&e.state.p)||decodeURIComponent(location.hash.slice(1))||'/';document.querySelectorAll('dialog[open]').forEach(d=>d.close());render(true)});
-function render(moved){const y=scrollY;leave.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}});Sound.stop();
-  const[,a,id,m]=route.split('/');Ambi.enter(a==='liste'&&/^(lecture|revision|apprendre|associer)$/.test(m||''));const deck=id&&S.decks.get(id),fold=id&&S.folders.get(id);let v;
+function render(moved){const y=scrollY;leave.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}});Sound.stop();bar.hide();activeEd=null;
+  const[,a,id,m]=route.split('/');Ambi.enter(a==='liste'&&(/^(lecture|revision|apprendre|associer)$/.test(m||'')||m==='modifier'&&!!S.prefs.ambEd));const deck=id&&S.decks.get(id),fold=id&&S.folders.get(id);let v;
   if(a==='dossier'&&fold&&!fold.deleted)v=viewFolder(fold);
   else if(a==='liste'&&deck&&!deck.deleted)v=({modifier:viewEditor,lecture:d=>viewCards(d,false),revision:d=>viewCards(d,true),apprendre:viewLearn,associer:viewMatch,imprimer:viewPrint}[m]||viewDeck)(deck);
   else if(a==='importer')v=viewImport(id);else if(a==='reglages')v=viewSettings();else v=viewHome();
   app.replaceChildren(...[!S.saved&&h('div.banner','Aperçu : rien n’est enregistré ici. Installe l’application pour garder tes cartes.'),v].flat().filter(Boolean));
   scrollTo(0,moved?0:y)}
-const refresh=()=>{if(document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;const m=route.split('/')[3];if(!m&&!/^\/importer/.test(route)&&!/^\/reglages/.test(route))render()};
+const refresh=()=>{if(document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')||document.activeElement?.isContentEditable)return;const m=route.split('/')[3];if(!m&&!/^\/importer/.test(route)&&!/^\/reglages/.test(route))render()};
 const shell=(title,{home,right=[],backTo,nav}={},...kids)=>[h('header.top'+(home?'.home':''),h('div.top-in',!home&&ib('back','Retour',()=>back(backTo)),h('h1',title),right)),h('main.page',kids),
   h('nav.nav',{'aria-label':'Navigation'},[['/','home','Accueil'],['/importer','paste','Importer'],['/reglages','gear','Réglages']].map(([p,i,l])=>h('button',{type:'button','aria-current':nav===p&&'page',onclick:()=>{if(route!==p)go(p)}},ic(i),l)))];
 const THEMES=[['rose','Rose','#FBCCD4','#FA9DA6'],['ciel','Bleu ciel','#CBE8F8','#8CCBEE'],['vert','Vert doux','#DDE6C6','#AFC586'],['mauve','Mauve','#E4D8F5','#BFA3E6'],['beige','Beige','#F1E6D3','#D9BF98'],['kawaii','Kawaii','#FFB0D2','#CDB9F5'],['blanc','Blanc','#FFFFFF','#E7E9ED','light'],['noir','Noir','#000000','#2A2A2D','dark'],['marine','Bleu marine','#0B1736','#263D7D','dark'],['jeu','Jeu vidéo','#CF2027','#1F55C4']];
@@ -738,7 +841,7 @@ function viewHome(){
     if(s){const r=[];for(const f of liveFolders())if(norm(f.name).includes(s))r.push(folderRow(f,true));for(const d of liveDecks()){const n=d.cards.filter(c=>norm(c.f.t+' '+c.b.t).includes(s)).length;if(norm(d.name).includes(s))r.push(deckRow(d));else if(n)r.push(deckRow(d,n>1?n+' cartes correspondent':'1 carte correspond'))}
       out.replaceChildren(r.length?h('div.rows',r):h('p.empty','Aucun résultat pour « '+q.value.trim()+' ».'));return}
     const F=subsOf(null),D=decksIn(null);
-    if(!F.length&&!D.length){out.replaceChildren(h('div.empty',h('h2','Commence par une liste'),h('p','Colle un texte au format terme€définition&, ou crée tes cartes une par une.'),h('div.btns',btn('primary','Importer un texte',()=>go('/importer'),'paste'),btn('','Créer une liste',()=>createDeck(null),'plus')),btn('quiet','Ajouter une liste d’exemple',()=>{const d=newDeck(DEMO.name,null,parseText(DEMO.t,'€','&').cards.map(c=>newCard(c.t,c.d)));saveDeck(d);go('/liste/'+d.id)})),h('div.btns',{style:{'margin-top':'14px'}},btn('','Nouveau dossier',()=>createFolder().then(f=>f&&render()),'folder')));return}
+    if(!F.length&&!D.length){out.replaceChildren(h('div.empty',h('h2','Commence par une liste'),h('p','Colle un texte au format terme€définition&, ou crée tes cartes une par une.'),h('div.btns',btn('primary','Importer un texte',()=>go('/importer'),'paste'),btn('','Créer une liste',()=>createDeck(null),'plus')),btn('quiet','Ajouter une liste d’exemple',()=>{const d=newDeck(DEMO.name,null,parseText(DEMO.t,'€','&').cards.map(c=>newCard(c.t,c.d,c.tf,c.df)));saveDeck(d);go('/liste/'+d.id)})),h('div.btns',{style:{'margin-top':'14px'}},btn('','Nouveau dossier',()=>createFolder().then(f=>f&&render()),'folder')));return}
     out.replaceChildren(h('div.cols',
       h('section.sect',h('div.sect-h',h('h2','Dossiers'),btn('small','Dossier',()=>createFolder().then(f=>f&&render()),'plus')),F.length?h('div.rows',F.map(f=>folderRow(f))):h('p.hint','Regroupe tes listes par matière avec un dossier.')),
       h('section.sect',h('div.sect-h',h('h2',F.length?'Listes sans dossier':'Listes'),btn('small','Liste',()=>createDeck(null),'plus')),D.length?h('div.rows',D.map(d=>deckRow(d))):h('p.hint','Toutes tes listes sont rangées.'))))}
@@ -755,10 +858,10 @@ function viewFolder(f){const D=decksIn(f.id),F=subsOf(f.id),up=parentOf(f);
 const folderSelect=(value,onchange,id,skip,none='Sans dossier')=>{const s=h('select.in',{id,onchange:async()=>{if(s.value==='+'){s.value=value||'';const f=await createFolder();if(f){s.insertBefore(h('option',{value:f.id},f.name),s.lastChild);value=f.id;s.value=f.id;onchange&&onchange(f.id)}return}value=s.value;onchange&&onchange(s.value||null)}},h('option',{value:''},none),folderTree(null,0,skip).map(([f,n])=>h('option',{value:f.id},'\u2003'.repeat(n)+f.name)),h('option',{value:'+'},'Nouveau dossier…'));s.value=value||'';return s};
 
 /* ---------- Page d'une liste ---------- */
-const toText=d=>d.cards.map(c=>[c.f,c.b].map(s=>s.t.trim().replace(/^\s*•\s/gm,'- ')).join('€')+'&').join('');
+const toText=d=>d.cards.map(c=>[c.f,c.b].map(s=>s.t.trim().replace(/^( *)[•◦▪]\s/gm,'$1- ')).join('€')+'&').join('');
 function removeDeck(d){d.deleted=true;saveDeck(d);back();setTimeout(()=>toast('Liste supprimée.','Annuler',()=>{d.deleted=false;saveDeck(d);render()}),60)}
 function viewDeck(d){
-  const s=stats(d),ok=studyable(d).length,n=poolOf(d).length,mode=(p,i,l,min)=>h('button.mode',{type:'button','data-min':min,disabled:n<min,onclick:()=>go('/liste/'+d.id+'/'+p)},h('span',ic(i)),l);
+  const s=stats(d),ok=studyable(d).length,n=ok,mode=(p,i,l,min)=>h('button.mode',{type:'button','data-min':min,disabled:n<min,onclick:()=>go('/liste/'+d.id+'/'+p)},h('span',ic(i)),l);
   const more=()=>menu(d.name,[['edit','Modifier la liste',()=>go('/liste/'+d.id+'/modifier')],
     ['color','Couleur de la liste',async()=>{const c=await pickColor(d.color,{title:'Couleur de la liste',text:d.name});if(c!==undefined){d.color=c;saveDeck(d);render()}}],
     ['folder','Déplacer dans un dossier',()=>dlg(w=>{let v=d.folder;return[h('h2','Déplacer « '+d.name+' »'),h('label.f',{style:{margin:0}},h('span','Dossier'),folderSelect(folderOf(d)?d.folder:'',x=>v=x)),h('div.btns',btn('','Annuler',()=>w.close()),btn('primary','Déplacer',()=>w.close([v])))]}).then(r=>{if(r){d.folder=r[0]||null;saveDeck(d);render();toast('Liste déplacée.')}})],
@@ -769,11 +872,10 @@ function viewDeck(d){
   const best=S.progress.get(d.id)?.best;
   /* Sélection et difficulté */
   const scope=h('section.scope'),rows=[];
-  function drawScope(){const all=studyable(d),k=scopeOf(d),cnt=x=>all.filter(c=>inScope(d,x,c)).length,ns=cnt('sel'),pick=x=>{setScope(d,x);drawScope()};
-    const opt=(x,l,n,col)=>h('button.chip',{type:'button','aria-pressed':k===x,disabled:!n,onclick:()=>pick(x)},col&&h('i.pt',{style:{'--c':col}}),l+' ('+n+')');
-    scope.replaceChildren(h('h2','Cartes à étudier'),h('div.opts',opt('all','Toutes',all.length),opt('sel','Sélection',ns),DIFF.map(([v,l,x])=>opt(v,l+'s',cnt(v),x))),
+  function drawScope(){const ns=studyable(d).filter(c=>pcard(d,c).s).length;
+    scope.replaceChildren(h('h2','Cartes à étudier'),scopeChips(d,drawScope),
       ns?btn('quiet small','Vider la sélection',()=>{const p=progressOf(d.id);for(const c of d.cards)if(p.cards[c.id]?.s)p.cards[c.id]={...p.cards[c.id],s:0,t:now()};saveProgress(p);rows.forEach(f=>f());drawScope()}):h('p.hint','Coche des cartes ci-dessous pour n’étudier qu’elles. Touche le rond pour noter la difficulté.'));
-    const n=poolOf(d).length;document.querySelectorAll('.mode').forEach(b=>b.disabled=n<+b.dataset.min)}
+  }
   drawScope();
   function tags(c){const a=h('button',{type:'button',onclick:()=>{const v=pcard(d,c).d;mark(d.id,c.id,{d:v===1?2:v===2?3:v===3?null:1});up();drawScope()}},h('i.pt')),b=h('button.ck',{type:'button','aria-label':'Sélectionner la carte',onclick:()=>{const s=pcard(d,c).s?0:1;mark(d.id,c.id,{s});if(s&&scopeOf(d)==='all')setScope(d,'sel');up();drawScope()}},ic('check'));
     const up=()=>{const x=DIFF.find(y=>y[0]===pcard(d,c).d);a.firstChild.style.setProperty('--c',x?x[2]:'transparent');a.setAttribute('aria-label','Difficulté : '+(x?x[1].toLowerCase():'non notée'));a.title=x?x[1]:'Noter la difficulté';b.setAttribute('aria-pressed',!!pcard(d,c).s)};up();rows.push(up);return h('div.tg',a,b)}
@@ -790,7 +892,7 @@ const fmtTime=ms=>{const s=ms/1000;return s<60?s.toFixed(1).replace('.',',')+' s
 function viewPrint(d){
   const P={l:'table',s:'m',swap:false,dots:false,...S.prefs.print},cards=poolOf(d),sheet=h('div.sheet'),part=scopeOf(d)!=='all';
   const set=(k,v)=>{P[k]=v;S.prefs.print=P;savePrefs();draw()};
-  const side=s=>sideView({t:s.t,m:(s.m||[]).filter(m=>m.k!=='audio')},{zoom:false});
+  const side=s=>sideView({t:s.t,fm:s.fm,m:(s.m||[]).filter(m=>m.k!=='audio')},{zoom:false});
   function draw(){const A=c=>side(P.swap?c.b:c.f),B=c=>side(P.swap?c.f:c.b),dot=c=>{const x=P.dots&&DIFF.find(y=>y[0]===pcard(d,c).d);return x?h('i.pt',{style:{'--c':x[2]}}):null};
     sheet.className='sheet '+P.l+' sz-'+P.s;const T=P.swap?['Définition','Terme']:['Terme','Définition'];
     sheet.replaceChildren(h('h2',d.name),h('p.n',pl(cards.length,'carte')),
@@ -816,17 +918,14 @@ function viewEditor(d){
   const tint=()=>{colorBtn.replaceChildren(ic('color'),d.color?'Couleur : '+d.color:'Choisir la couleur');colorBtn.style.background=d.color||'';colorBtn.style.color=d.color?textOn(d.color):''};tint();
   const lang=k=>h('select.in',{value:d[k]||'fr-FR',onchange:e=>{d[k]=e.target.value;touch()}},LANGS.map(([v,l])=>h('option',{value:v},l)));
   function sideEd(c,k,label){const s=c[k],id=c.id+k,meds=h('div.edmed');
-    const ta=h('textarea.in',{id,rows:'1',value:s.t,placeholder:k==='f'?'Terme ou question':'Définition ou réponse',lang:d[k==='f'?'lf':'lb'],oninput:()=>{s.t=ta.value;touch()}});
-    ta.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing)return;const p=ta.selectionStart,ls=ta.value.lastIndexOf('\n',p-1)+1,line=ta.value.slice(ls,p);if(!BUL.test(line+' ')||!/^\s*•\s/.test(line))return;e.preventDefault();if(/^\s*•\s*$/.test(line))ta.setRangeText('',ls,p,'end');else ta.setRangeText('\n• ',p,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))});
-    const bullets=()=>{const a=ta.value.lastIndexOf('\n',ta.selectionStart-1)+1;let b=ta.value.indexOf('\n',ta.selectionEnd);if(b<0)b=ta.value.length;const L=ta.value.slice(a,b).split('\n'),all=L.every(x=>BUL.test(x)||/^\s*•\s*$/.test(x));ta.setRangeText(L.map(x=>all?x.replace(/^\s*[•\-*–]\s*/,''):'• '+x.replace(BUL,'')).join('\n'),a,b,'end');ta.focus();ta.dispatchEvent(new Event('input'))};
+    const ta=richEd(s,{id,label:label,placeholder:k==='f'?'Terme ou question':'Définition ou réponse',lang:d[k==='f'?'lf':'lb'],onchange:touch,onimage:f=>addPic(f)});
     const addPic=async f=>{if(!f)return;try{const b=await shrink(f);s.m.push(await addMedia(b,'img'));commit();drawM()}catch{toast('Cette image ne peut pas être lue. Essaie un fichier JPG ou PNG.')}};
-    ta.addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();addPic(f)}});
     const file=cam=>{const i=h('input',{type:'file',accept:'image/*',...(cam?{capture:'environment'}:{multiple:true}),onchange:async()=>{for(const f of i.files)await addPic(f)}});i.click()};
     function drawM(){meds.replaceChildren(...s.m.map((m,i)=>{const del=ib('close',m.k==='audio'?'Retirer l’enregistrement':'Retirer l’image',()=>{s.m.splice(i,1);commit();drawM();toast(m.k==='audio'?'Enregistrement retiré.':m.k==='draw'?'Dessin retiré.':'Image retirée.','Annuler',()=>{s.m.splice(i,0,m);commit();drawM()})});
       if(m.k==='audio')return h('div',audioBtn(m),del);const im=h('img',{alt:m.k==='draw'?'Dessin':'Image'});mediaUrl(m.id).then(u=>u?im.src=u:im.replaceWith(h('span.lost','Pas encore sur cet appareil')));
       return h('div',im,m.k==='draw'&&ib('edit','Reprendre le dessin',async()=>{const b=await drawDialog(await mediaUrl(m.id));if(b){s.m[i]=await addMedia(b,'draw');commit();drawM()}}),del)}))}
     drawM();
-    return h('div.side',h('label',{for:id},label),ta,h('div.tools',ib('list','Liste à puces : '+label,bullets),ib('image','Ajouter une image : '+label,()=>file(false)),ib('camera','Prendre une photo : '+label,()=>file(true)),ib('draw','Dessiner ou écrire à la main : '+label,async()=>{const b=await drawDialog();if(b){s.m.push(await addMedia(b,'draw'));commit();drawM()}}),
+    return h('div.side',h('label',{onclick:()=>ta.el.focus()},label),ta.el,h('div.tools',ib('list','Liste à puces : '+label,()=>ta.list('auto')),ib('image','Ajouter une image : '+label,()=>file(false)),ib('camera','Prendre une photo : '+label,()=>file(true)),ib('draw','Dessiner ou écrire à la main : '+label,async()=>{const b=await drawDialog();if(b){s.m.push(await addMedia(b,'draw'));commit();drawM()}}),
       ib('mic','Enregistrer un son : '+label,async()=>{const r=await audioDialog();if(r){s.m.push(await addMedia(r.blob,'audio',{d:r.d}));commit();drawM()}})),meds)}
   function cardEd(c){const i=d.cards.indexOf(c),num=h('b','Carte '+(i+1)),head=h('div.ed-h',{style:cvars(c.color||d.color)},num,
       ib('up','Monter',()=>move(c,-1)),ib('down','Descendre',()=>move(c,1)),
@@ -836,8 +935,8 @@ function viewEditor(d){
   const renum=()=>[...list.children].forEach((e,i)=>e.num.textContent='Carte '+(i+1));
   function move(c,k){const i=d.cards.indexOf(c),j=i+k;if(j<0||j>=d.cards.length)return;d.cards.splice(i,1);d.cards.splice(j,0,c);commit();const el=list.children[i];k<0?list.insertBefore(el,list.children[j]):list.insertBefore(el,list.children[i+2]||null);renum();el.scrollIntoView({block:'nearest'})}
   const redraw=()=>list.replaceChildren(...d.cards.map(cardEd));redraw();
-  const addOne=()=>{const c=newCard();d.cards.push(c);const el=cardEd(c);list.append(el);touch();el.querySelector('textarea').focus();el.scrollIntoView({block:'center'})};
-  return shell('Modifier la liste',{backTo:'/liste/'+d.id},
+  const addOne=()=>{const c=newCard();d.cards.push(c);const el=cardEd(c);list.append(el);touch();el.querySelector('.rt').focus();el.scrollIntoView({block:'center'})};
+  return shell('Modifier la liste',{backTo:'/liste/'+d.id,right:ib('music','Sons et musique',soundDialog)},
     h('section.panel',h('div.g2',h('label.f',h('span','Nom'),name),h('label.f',h('span','Dossier'),folderSelect(folderOf(d)?d.folder:'',v=>{d.folder=v;commit()})),
       h('label.f',h('span','Voix du terme'),lang('lf')),h('label.f',h('span','Voix de la définition'),lang('lb'))),
       h('div.btns',colorBtn,btn('','Importer dans cette liste',()=>go('/importer/'+d.id),'paste'))),
@@ -851,11 +950,11 @@ function detect(raw){const n=c=>raw.split(c).length-1,L=raw.trim().split('\n').m
   for(const s of[' - ',' = ',':','='])if(L.length>1&&L.filter(l=>l.indexOf(s)>0).length>=L.length*.8)return[s,'\n'];
   return['€','&']}
 function parseText(raw,ts,cs,join){
-  raw=raw.replace(/\r\n?/g,'\n').replace(/^```.*$/gm,'').replace(/\*\*([^*\n]+)\*\*/g,'$1');const cards=[],bad=[],half=[],many=[];
-  const tidy=s=>s.trim().replace(/^[ \t]*[•\-*–][ \t]+/gm,'• ');
+  raw=raw.replace(/\r\n?/g,'\n').replace(/^```.*$/gm,'');const cards=[],bad=[],half=[],many=[];
   for(const part of raw.split(cs)){if(!part.trim())continue;const i=part.indexOf(ts);
     if(i<0){if(join&&cards.length){const c=cards[cards.length-1];c.d=(c.d+(cs.trim()?' '+cs.trim()+' ':'\n')+part.trim()).trim()}else bad.push(part.trim());continue}
-    const t=tidy(part.slice(0,i)),d=tidy(part.slice(i+ts.length));if(!t&&!d)continue;cards.push({t,d});if(!t||!d)half.push(t||d);else if(ts.trim()&&d.includes(ts.trim()))many.push(t)}
+    const t=part.slice(0,i).trim(),d=part.slice(i+ts.length).trimEnd().replace(/^[ \t]+(?=\S)/,'').replace(/^\s*\n/,'');if(!t&&!d)continue;cards.push({t,d});if(!t||!d)half.push(t||d);else if(ts.trim()&&d.includes(ts.trim()))many.push(t)}
+  for(const c of cards){const a=tidySide(c.t),b=tidySide(c.d);c.t=a.t;c.tf=a.fm;c.d=b.t;c.df=b.fm}
   return{cards,bad,half,many}}
 function viewImport(target){
   const inDeck=S.decks.get(target),fold=S.folders.get(target);let join=false,res={cards:[]};
@@ -875,9 +974,9 @@ function viewImport(target){
     if(join)w.push(h('div.warn',h('p','Les morceaux sans séparateur sont rattachés à la carte précédente.'),btn('small','Les ignorer',()=>{join=false;upd()})));
     if(res.half?.length)w.push(h('div.warn',h('b',res.half.length>1?res.half.length+' cartes ont un côté vide :':'1 carte a un côté vide :'),h('ul',res.half.slice(0,4).map(x=>h('li',cut(x))))));
     if(res.many?.length)w.push(h('div.warn',h('b','Séparateur présent plusieurs fois, à vérifier :'),h('ul',res.many.slice(0,4).map(x=>h('li',cut(x))))));
-    info.replaceChildren(...w);prev.replaceChildren(...res.cards.slice(0,40).map(c=>h('div.duo',h('div',sideView({t:c.t})),h('div',sideView({t:c.d})))),...(n>40?[h('p.hint','et '+(n-40)+' autres cartes')]:[]));
+    info.replaceChildren(...w);prev.replaceChildren(...res.cards.slice(0,40).map(c=>h('div.duo',h('div',sideView({t:c.t,fm:c.tf})),h('div',sideView({t:c.d,fm:c.df})))),...(n>40?[h('p.hint','et '+(n-40)+' autres cartes')]:[]));
     go2.disabled=!n;go2.lastChild.textContent=n?'Importer '+pl(n,'carte'):'Importer'}
-  async function save(){const cards=res.cards.map(c=>newCard(c.t,c.d));let d=dest.value&&S.decks.get(dest.value);
+  async function save(){const cards=res.cards.map(c=>newCard(c.t,c.d,c.tf,c.df));let d=dest.value&&S.decks.get(dest.value);
     if(d){d.cards.push(...cards);await saveDeck(d)}else{let n=name.value.trim();if(!n)n=await ask('Nom de la liste',{label:'Nom',ok:'Importer '+pl(cards.length,'carte')});if(!n)return;d=newDeck(n,folder,cards);await saveDeck(d)}
     go('/liste/'+d.id,true);toast(cards.length>1?cards.length+' cartes importées.':'1 carte importée.')}
   async function paste(){try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Le presse-papiers ne contient pas de texte.');ta.value=t;join=false;upd()}catch{ta.focus();toast('Appuie longuement dans la zone de texte, puis choisis « Coller ».')}}
@@ -921,6 +1020,16 @@ const isLong=t=>t.length>90||/\n/.test(t.trim());
 function judge(answer,given){const g=norm(given);if(!g)return'no';const vs=new Set();for(const x of[answer,answer.replace(/\([^)]*\)/g,' '),...answer.split(/ \/ /)]){const n=norm(x);if(n)vs.add(n)}
   let near=false;for(const v of vs){for(const[a,b]of[[v,g],[v.replace(ART,''),g.replace(ART,'')]]){if(a===b)return'ok';const tol=Math.min(3,Math.floor(a.length/7));if(tol&&a.replace(/\D/g,'')===b.replace(/\D/g,'')&&lev(a,b)<=tol)near=true}}return near?'near':'no'}
 
+/* ---------- Choix des cartes, commun à tous les modes ---------- */
+function scopeChips(d,fn){const all=studyable(d),k=scopeOf(d),cnt=x=>all.filter(c=>inScope(d,x,c)).length,opt=(x,l,n,col)=>h('button.chip',{type:'button','aria-pressed':k===x,disabled:!n,onclick:()=>{setScope(d,x);fn()}},col&&h('i.pt',{style:{'--c':col}}),l+' ('+n+')');
+  return h('div.opts',opt('all','Toutes',all.length),opt('sel','Sélection',cnt('sel')),DIFF.map(([v,l,x])=>opt(v,l+'s',cnt(v),x)))}
+const pickCards=d=>dlg(w=>{const all=studyable(d),on=new Set(all.filter(c=>pcard(d,c).s).map(c=>c.id)),short=s=>s.t.trim().replace(/\s+/g,' ').slice(0,90)||'(image ou son)';
+  const ok=btn('primary','',()=>{const p=progressOf(d.id);for(const c of all){const s=on.has(c.id)?1:0;if((pcard(d,c).s||0)!==s)p.cards[c.id]={l:0,k:null,...p.cards[c.id],s,t:now()}}saveProgress(p);setScope(d,on.size?'sel':'all');w.close(true)}),up=()=>{ok.textContent=on.size?'Étudier '+pl(on.size,'carte'):'Étudier toutes les cartes'};up();
+  const bx=all.map(c=>{const i=h('input',{type:'checkbox',checked:on.has(c.id),onchange:()=>{i.checked?on.add(c.id):on.delete(c.id);up()}});i.c=c;return i});
+  const each=v=>{for(const i of bx){i.checked=v;v?on.add(i.c.id):on.delete(i.c.id)}up()};
+  return[h('h2','Choisir les cartes'),h('div.btns',btn('small','Tout cocher',()=>each(true)),btn('small','Tout décocher',()=>each(false))),h('div.picks',bx.map(i=>h('label.check',i,h('span',h('b',short(i.c.f)),h('small',short(i.c.b)))))),h('div.btns',btn('','Annuler',()=>w.close()),ok)]});
+function scopeBox(d,fn){const el=h('div.sbox');const draw=()=>{el.replaceChildren(h('p.lab','Cartes à étudier'),scopeChips(d,()=>{draw();fn()}),btn('small','Choisir les cartes',()=>pickCards(d).then(r=>{if(r){draw();fn()}}),'list'))};draw();return el}
+
 /* ---------- Cadre d'étude ---------- */
 const keys=f=>{const k=e=>{if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;f(e)};addEventListener('keydown',k);onLeave(()=>removeEventListener('keydown',k))};
 const chip=(icon,label,on,fn)=>h('button.chip',{type:'button','aria-pressed':on,onclick:fn},ic(icon),label);
@@ -937,7 +1046,7 @@ function viewCards(d,grade){
   function face(c,s,cls,lab,lang){const f=h('div.face.'+cls,{style:cvars(c.color||d.color)},h('div.face-t',h('span',lab),diffDots(d,c),speakBtn(s,lang)),h('div.face-s',sideView(s)));f.querySelector('.sc').classList.add(zClass(s));return f}
   function draw(){Sound.stop();
     const rev=grade&&all.some(c=>kOf(c)===0);
-    const opts=h('div.opts',chip('shuffle','Mélanger',mix,()=>{S.prefs.mix=mix=!mix;savePrefs();start(pool())}),chip('swap','Inverser',inv,()=>{S.prefs.inv=inv=!inv;savePrefs();draw()}),chip('music','Sons',false,soundDialog),grade&&(rev||only)&&chip('check','À revoir seulement',only,()=>{only=!only;start(pool())}));
+    const opts=h('div.opts',chip('shuffle','Mélanger',mix,()=>{S.prefs.mix=mix=!mix;savePrefs();start(pool())}),chip('swap','Inverser',inv,()=>{S.prefs.inv=inv=!inv;savePrefs();draw()}),chip('music','Sons',false,soundDialog),chip('list','Cartes ('+all.length+')',scopeOf(d)!=='all',()=>dlg(w=>{let ch=false;w.el.addEventListener('close',()=>{if(ch){only=false;all=poolOf(d);start(all)}});return[h('h2','Cartes'),scopeBox(d,()=>ch=true),btn('primary','Terminé',()=>w.close())]})),grade&&(rev||only)&&chip('check','À revoir seulement',only,()=>{only=!only;start(pool())}));
     const top=t=>h('div.st',quit(d),h('b',t),grade?Object.assign(ib('undo','Revenir à la carte précédente',undo),{disabled:!hist.length}):h('span',{style:{width:'48px'}}));
     if(i>=list.length){flip=null;root.replaceChildren(top(grade?'Révision':'Lecture'),end());return}
     const c=list[i],A=inv?c.b:c.f,B=inv?c.f:c.b,la=inv?d.lb:d.lf,lb=inv?d.lf:d.lb,nA=inv?'Définition':'Terme',nB=inv?'Terme':'Définition';
@@ -969,7 +1078,7 @@ function swipe(el,yes,no,grade,canNo){let p=null,fly=false;const inn=el.firstChi
 
 /* ---------- Apprendre ---------- */
 function viewLearn(d){
-  const root=h('div.study.scroll'),all=poolOf(d),uni=studyable(d);let types=(S.prefs.ltypes||[]).filter(x=>/^(mcq|tf|w)$/.test(x)),started=false,inv=!!S.prefs.linv,queue=[],round=[],cur=null,how='text',next=null,tool=null;
+  const root=h('div.study.scroll'),uni=studyable(d);let all=poolOf(d),types=(S.prefs.ltypes||[]).filter(x=>/^(mcq|tf|w)$/.test(x)),started=false,inv=!!S.prefs.linv,queue=[],round=[],cur=null,how='text',next=null,tool=null;
   const lv=c=>S.progress.get(d.id)?.cards[c.id]?.l||0,Q=c=>inv?c.b:c.f,A=c=>inv?c.f:c.b,key=s=>norm(s.t)+'|'+(s.m||[]).map(m=>m.id).join();
   const free=()=>{if(tool){tool.free();tool=null}};onLeave(free);
   function newRound(){const rest=shuffled(all.filter(c=>lv(c)<2)).sort((a,b)=>lv(b)-lv(a));if(!rest.length)return finish();round=rest.slice(0,7);queue=shuffled(round);ask1()}
@@ -982,7 +1091,7 @@ function viewLearn(d){
     if(kind!=='w'){const seen=new Set([key(A(c))]),opts=[];for(const x of shuffled(uni)){const k=key(A(x));if(!seen.has(k)){seen.add(k);opts.push(x);if(opts.length===3)break}}
       if(opts.length)return kind==='tf'?trueFalse(c,opts[0]):mcq(c,shuffled([c,...opts]))}
     write(c)}
-  function mcq(c,opts){let done=false;const rows=opts.map(o=>{const s=A(o),snd=(s.m||[]).filter(m=>m.k==='audio'),b=h('button.a',{type:'button','data-fx':'',onclick:()=>pick(o)},sideView({t:s.t,m:(s.m||[]).filter(m=>m.k!=='audio')},{zoom:false}),!s.t.trim()&&snd.length&&!(s.m.length>snd.length)?'Choisir cet enregistrement':null);b.querySelector('.sc').classList.remove('left');return h('div.choice',snd.map(audioBtn),b)});
+  function mcq(c,opts){let done=false;const rows=opts.map(o=>{const s=A(o),snd=(s.m||[]).filter(m=>m.k==='audio'),b=h('button.a',{type:'button','data-fx':'',onclick:()=>pick(o)},sideView({t:s.t,fm:s.fm,m:(s.m||[]).filter(m=>m.k!=='audio')},{zoom:false}),!s.t.trim()&&snd.length&&!(s.m.length>snd.length)?'Choisir cet enregistrement':null);b.querySelector('.sc').classList.remove('left');return h('div.choice',snd.map(audioBtn),b)});
     function pick(o){if(done)return;done=true;const ok=o===c;rows.forEach((r,i)=>{r.querySelector('.a').disabled=true;if(opts[i]===c)r.classList.add('ok');else if(opts[i]===o)r.classList.add('no')});result(ok);
       if(ok){next=ask1;const t=setTimeout(()=>next===ask1&&adv(),850);onLeave(()=>clearTimeout(t))}
       else{const v=h('div.verdict.no',{role:'status'},h('h3','Pas cette fois'),h('p','La bonne réponse est en vert. Cette carte reviendra.'));next=ask1;const b=btn('primary wide','Continuer',adv);root.append(v,b);b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}}
@@ -993,11 +1102,11 @@ function viewLearn(d){
       const b=btn('primary wide','Continuer',adv);root.replaceChildren(...head(),qBox(c),h('div.verdict.no',{role:'status'},h('h3',truth?'C’était vrai':'C’était faux'),h('b','Réponse attendue'),sideView(A(c))),b);b.focus({preventScroll:true})};
     const bs=[fxOff('know','Vrai',()=>pick(true)),fxOff('review','Faux',()=>pick(false))];root.replaceChildren(...head(),qBox(c),h('p.hint',{style:{margin:'0 0 6px 6px'}},inv?'Terme proposé':'Réponse proposée'),box,h('div.under',bs))}
   /* Choix des questions, au départ et par la roue */
-  function setup(){free();Sound.stop();next=null;if(!types.length)types=['mcq','w'];const go1=btn('primary','',()=>{S.prefs.ltypes=types;S.prefs.linv=inv;savePrefs();const again=started;started=true;again&&cur?show():newRound()});go1.replaceChildren(started&&cur?'Continuer':'Commencer');
-    const ty=h('div.ambs',{role:'group','aria-label':'Types de questions'}),as=h('div.seg',{role:'group','aria-label':'Ce que tu dois trouver'});
+  function setup(){let moved=false;free();Sound.stop();next=null;if(!types.length)types=['mcq','w'];const go1=btn('primary','',()=>{S.prefs.ltypes=types;S.prefs.linv=inv;savePrefs();const again=started&&!moved;started=true;again&&cur?show():newRound()});go1.replaceChildren(started&&cur?'Continuer':'Commencer');
+    const cnt=h('span',pl(all.length,'carte')),ty=h('div.ambs',{role:'group','aria-label':'Types de questions'}),as=h('div.seg',{role:'group','aria-label':'Ce que tu dois trouver'});
     const draw=()=>{ty.replaceChildren(...[['mcq','Choix multiple'],['tf','Vrai ou faux'],['w','Écrire la réponse']].map(([v,l])=>h('button.chip',{type:'button','aria-pressed':types.includes(v),onclick:()=>{const t=types.includes(v)?types.filter(x=>x!==v):[...types,v];if(!t.length)return toast('Garde au moins un type de question.');types=t;draw()}},ic(types.includes(v)?'check':'plus'),l)));
       as.replaceChildren(...[[false,'La définition'],[true,'Le terme']].map(([v,l])=>h('button',{type:'button','aria-pressed':inv===v,onclick:()=>{inv=v;draw()}},l)))};draw();
-    root.replaceChildren(h('div.st',quit(d),h('b','Apprendre'),ib('music','Sons et ambiance',soundDialog)),h('div.end.setup',h('h2','Quelles questions ?'),ty,h('div',h('p',{style:{'font-weight':'700','margin-bottom':'6px'}},'Tu dois trouver'),as),h('p.hint',pl(all.length,'carte')+', chacune à réussir 2 fois. L’écriture au clavier, à la main ou à l’oral vient après les questions plus faciles si tu gardes plusieurs types.'),go1))}
+    root.replaceChildren(h('div.st',quit(d),h('b','Apprendre'),ib('music','Sons et ambiance',soundDialog)),h('div.end.setup',h('h2','Quelles questions ?'),ty,h('div',h('p',{style:{'font-weight':'700','margin-bottom':'6px'}},'Tu dois trouver'),as),scopeBox(d,()=>{all=poolOf(d);moved=true;go1.replaceChildren('Commencer');cnt.textContent=pl(all.length,'carte')}),h('p.hint',cnt,', chacune à réussir 2 fois. L’écriture au clavier, à la main ou à l’oral vient après les questions plus faciles si tu gardes plusieurs types.'),go1))}
   const adv=()=>{const f=next;next=null;f&&f()};
   function write(c){mcq.pick=null;const s=A(c),box=h('div'),want=inv?'le terme':'la réponse';
     const tabs=h('div.tabs',{role:'group','aria-label':'Façon de répondre'},[['text','text','Clavier'],['draw','draw','À la main'],['audio','mic','À l’oral']].map(([k,i,l])=>chip(i,l,how===k,()=>{if(how===k)return;how=k;free();write(c)})));
@@ -1021,7 +1130,7 @@ function viewLearn(d){
 
 /* ---------- Associer ---------- */
 function viewMatch(d){
-  const root=h('div.study'),all=poolOf(d);let t0=0,tick=0,sel=null,left=0;onLeave(()=>clearInterval(tick));
+  const root=h('div.study.match');let all=poolOf(d);let t0=0,tick=0,sel=null,left=0;onLeave(()=>clearInterval(tick));
   const key=s=>norm(s.t)+'|'+(s.m||[]).map(m=>m.id).join();
   function start(){clearInterval(tick);sel=null;const seen=new Set(),set=[];for(const c of shuffled(all)){const a='f'+key(c.f),b='b'+key(c.b);if(seen.has(a)||seen.has(b))continue;seen.add(a);seen.add(b);set.push(c);if(set.length===6)break}
     if(set.length<2){root.replaceChildren(h('div.st',quit(d),h('b','Associer'),h('span',{style:{width:'48px'}})),h('div.end',h('h2','Cartes trop semblables'),h('p','Il faut au moins 2 cartes différentes pour jouer.')));return}
@@ -1035,8 +1144,10 @@ function viewMatch(d){
       else for(const x of(Ambi.play('no'),[a,b])){x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),420)}}
     function win(){setTimeout(()=>Ambi.play('win'),350);clearInterval(tick);const ms=performance.now()-t0,p=progressOf(d.id),old=p.best,rec=!old||ms<old;if(rec){p.best=Math.round(ms);saveProgress(p)}
       setTimeout(()=>{if(!root.isConnected)return;root.replaceChildren(h('div.st',quit(d),h('b','Associer'),h('span',{style:{width:'48px'}})),h('div.end',h('h2',fmtTime(ms)),h('p',rec?(old?'Nouveau meilleur temps, contre '+fmtTime(old)+' avant.':'C’est ton premier temps pour cette liste.'):'Meilleur temps : '+fmtTime(old)+'.'),btn('primary','Rejouer',start),btn('quiet','Quitter',()=>back('/liste/'+d.id))))},620)}
-    root.replaceChildren(h('div.st',quit(d),time,ib('music','Sons et ambiance',soundDialog),ib('sync','Recommencer',start)),h('div.grid',tiles),full);t0=performance.now();tick=setInterval(()=>time.textContent=fmtTime(performance.now()-t0),100)}
-  start();return root}
+    root.replaceChildren(h('div.st',quit(d),time,ib('list','Choisir les cartes',setup),ib('music','Sons et ambiance',soundDialog),ib('sync','Recommencer',start)),h('div.grid',tiles),full);t0=performance.now();tick=setInterval(()=>time.textContent=fmtTime(performance.now()-t0),100)}
+  function setup(){clearInterval(tick);sel=null;const go1=btn('primary','Commencer',start),info=h('p.hint'),up=()=>{all=poolOf(d);go1.disabled=all.length<2;info.textContent=all.length<2?'Il faut au moins 2 cartes pour jouer.':all.length>6?'6 cartes sont tirées au hasard parmi '+all.length+'.':all.length+' paires à retrouver.'};up();
+    root.replaceChildren(h('div.st',quit(d),h('b','Associer'),ib('music','Sons et ambiance',soundDialog)),h('div.end.setup',h('h2','Associer'),scopeBox(d,up),info,go1))}
+  setup();return root}
 
 /* ---------- Synchronisation GitHub ----------
    Espace privé : dossiers.json, listes/<id>.json, progression/<id>.json, medias/<id>.<ext>
@@ -1081,7 +1192,7 @@ const Sync={
       if(!S.decks.has(id)){const raw=await text(sha),[ts,cs]=detect(raw),r=parseText(raw,ts,cs);if(!r.cards.length){skipped++;continue}
         let fid=null;const parts=m[1]?m[1].split('/'):[];
         for(let q=0;q<parts.length;q++){const nm=norm(parts[q]);const f=liveFolders().find(f=>norm(f.name)===nm&&(parts.length===1||(parentOf(f)||{id:null}).id===fid));if(f)fid=f.id;else{const id2='f'+hash(parts.slice(0,q+1).map(norm).join('/'));await saveFolder({id:id2,name:parts[q],parent:fid,color:null,updatedAt:now()},false);fid=id2}}
-        const d=newDeck(m[2],fid,r.cards.map((c,i)=>({...newCard(c.t,c.d),id:id+'c'+i})));d.id=id;await saveDeck(d,false);got.push(m[2]);changed=true}
+        const d=newDeck(m[2],fid,r.cards.map((c,i)=>({...newCard(c.t,c.d,c.tf,c.df),id:id+'c'+i})));d.id=id;await saveDeck(d,false);got.push(m[2]);changed=true}
       out.push({path:p,mode:'100644',type:'blob',sha:null})}
     /* Envoi de ce qui a changé */
     const put=(p,o)=>{if(hold.has(p))return;const s=JSON.stringify(o),hh=hash(s);if(remote.has(p)&&K[p]&&K[p].h===hh)return;out.push({path:p,mode:'100644',type:'blob',content:s});after.push([p,s,hh])};
